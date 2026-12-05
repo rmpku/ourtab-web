@@ -309,21 +309,18 @@ h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.03em; }
   .card-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.awaiting-report .filters, .awaiting-report #status { display: none; }
-.report-panel { margin: 20px 0 16px; }
-.report-panel > p { margin: 6px 0 12px; color: var(--muted); }
-.report-panel label { display: block; font-size: 14px; margin-bottom: 6px; }
-.report-panel input { max-width: 100%; color: var(--ink); font: inherit; font-size: 14px; }
-.report-panel input::file-selector-button {
-  margin-right: 10px;
-  padding: 7px 12px;
-  border: 0;
-  border-radius: 8px;
+.entry { margin-top: 20px; }
+.entry p { margin: 8px 0 16px; color: var(--muted); }
+.report-link {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 9px;
   background: var(--clay);
   color: #fff9f3;
-  font: inherit;
-  cursor: pointer;
+  font-weight: 650;
+  text-decoration: none;
 }
-.report-panel [role="status"] { margin-bottom: 0; font-size: 14px; }
-.report-panel [role="status"].error { color: #813d32; }
-.report-panel [role="status"]:empty { display: none; }
+.report-link:hover { background: #844134; }
+.report-link:focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
