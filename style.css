@@ -309,18 +309,26 @@ h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.03em; }
   .card-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.entry { margin-top: 20px; }
-.entry p { margin: 8px 0 16px; color: var(--muted); }
-.report-link {
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  padding: 8px 16px;
-  border-radius: 9px;
-  background: var(--clay);
-  color: #fff9f3;
-  font-weight: 650;
-  text-decoration: none;
+.transactions { margin-top: 20px; }
+.transactions summary { width: fit-content; cursor: pointer; font-size: 19px; font-weight: 720; }
+.transactions summary:focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
+.detail-body { padding-top: 14px; }
+.detail-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.detail-filters label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+@media (max-width: 560px) {
+  .detail-body .panel-heading { align-items: flex-start; flex-direction: column; }
 }
-.report-link:hover { background: #844134; }
-.report-link:focus-visible { outline: 3px solid var(--olive); outline-offset: 3px; }
+.transaction {
+  display: grid;
+  grid-template-columns: minmax(90px, 1fr) minmax(90px, 2fr) minmax(75px, auto);
+  gap: 8px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.transaction span { overflow-wrap: anywhere; }
+.transaction .context { display: block; color: var(--muted); font-size: 13px; }
+.transaction .value { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.transaction .credit { color: var(--olive); }
+.transactions #more { margin-top: 9px; }
