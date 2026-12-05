@@ -58,7 +58,8 @@
     const payload = initialPayload ?? await readLedger(key, signal);
     initialPayload = undefined;
     renderPortrait(payload.portrait);
-    const years = [...new Set(payload.transactions.map((row) => row.date.slice(0, 4)))].sort().reverse();
+    const yearOf = (row) => (row.month ?? row.date).slice(0, 4);
+    const years = [...new Set(payload.transactions.map(yearOf))].sort().reverse();
     const activeYear = year || years[0] || String(new Date().getFullYear());
     return {
       granularity: payload.granularity,
@@ -66,7 +67,7 @@
       categories: payload.categories,
       years,
       year: activeYear,
-      transactions: payload.transactions.filter((row) => row.date.slice(0, 4) === activeYear),
+      transactions: payload.transactions.filter((row) => yearOf(row) === activeYear),
     };
   };
 

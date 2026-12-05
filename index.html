@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>OurTab · 家庭账本</title>
-  <meta name="description" content="家庭账本月报、年报和收支明细">
+  <meta name="description" content="家庭收支月度及年度图表">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
   <script defer src="unlock.js"></script>
   <link rel="stylesheet" href="style.css">
@@ -59,17 +59,6 @@
           <section class="panel" aria-labelledby="yearly-trend-title"><div class="panel-heading"><h3 id="yearly-trend-title">年度净支出走势</h3></div><div id="yearly-trend" class="trend"></div></section>
           <section class="panel" aria-labelledby="yearly-categories-title"><div class="panel-heading"><h3 id="yearly-categories-title">年度分类支出</h3></div><div id="yearly-categories"></div></section>
         </div>
-      </section>
-      <section class="panel transactions" aria-labelledby="transactions-title">
-        <div class="panel-heading">
-          <div><h2 id="transactions-title">交易明细</h2><p id="transaction-count"></p></div>
-          <div class="detail-filters">
-            <label>期间<select id="detail-period"><option value="monthly">所选月份</option><option value="yearly">全年</option></select></label>
-            <label>成员<select id="detail-member"></select></label>
-          </div>
-        </div>
-        <div id="transactions"></div>
-        <button id="more" class="quiet" type="button" hidden>显示更多</button>
       </section>
     </div>
   </main>

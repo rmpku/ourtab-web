@@ -6,11 +6,7 @@ const months = Array.from({ length: 12 }, (_, index) => String(index + 1).padSta
 let members = [['all', '合计'], ['self', '成员 A'], ['partner', '成员 B']];
 let memberNames = Object.fromEntries(members);
 const pagesLoader = window.ourtabLoadDashboard;
-const typeNames = { expense: '支出', refund: '退款', income: '收入' };
-const state = {
-  year: '', month: thisMonth, currency: '', category: 'all',
-  detailPeriod: 'monthly', detailMember: 'all', limit: 12,
-};
+const state = { year: '', month: thisMonth, currency: '', category: 'all' };
 const amountFormat = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const axisFormat = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 2 });
 const percentageFormat = new Intl.NumberFormat('zh-CN', { style: 'percent', maximumFractionDigits: 1 });
@@ -42,6 +38,10 @@ function placeholder(container, text) {
 
 function forMember(rows, member) {
   return member === 'all' ? rows : rows.filter((row) => row.member === member);
+}
+
+function monthOf(row) {
+  return row.month ?? row.date.slice(0, 7);
 }
 
 function summary(rows) {
@@ -90,7 +90,7 @@ function trendPoints(period, rows) {
     if (row.type === 'income') continue;
     const index = groupedMonth ? 0 : monthly
       ? Math.floor((Number(row.date.slice(8)) - 1) / 7)
-      : Number(row.date.slice(5, 7)) - 1;
+      : Number(monthOf(row).slice(5, 7)) - 1;
     const signed = row.type === 'refund' ? -row.amount_units : row.amount_units;
     points[index][row.member] += signed;
     points[index].all += signed;
@@ -160,13 +160,17 @@ function renderTrend(period, rows) {
     graph.append(dot);
   });
 
+  target.replaceChildren(chartLegend(), graph);
+}
+
+function chartLegend() {
   const legend = node('div', 'legend');
   for (const [member, name] of members) {
     const item = node('span', member);
     item.append(node('i'), document.createTextNode(name));
     legend.append(item);
   }
-  target.replaceChildren(legend, graph);
+  return legend;
 }
 
 function categoryTotals(rows) {
@@ -185,82 +189,43 @@ function renderCategories(period, rows) {
   const target = byId(`${period}-categories`);
   const amounts = categoryTotals(rows);
   if (!amounts.length) return placeholder(target, '这一范围内暂无分类支出');
-  const denominators = Object.fromEntries(members.map(([id]) => [
-    id, amounts.reduce((sum, [, totals]) => sum + totals[id], 0),
-  ]));
-  const table = node('table', 'categories');
-  const head = node('thead');
-  const headings = node('tr');
-  for (const label of ['分类', ...members.map(([, label]) => label)]) {
-    const cell = node('th', '', label);
-    cell.scope = 'col';
-    headings.append(cell);
-  }
-  head.append(headings);
-  const body = node('tbody');
-  for (const [category, totals] of amounts) {
-    const row = node('tr');
-    const name = node('th', '', ledger.categories[category] ?? category);
-    name.scope = 'row';
-    row.append(name);
-    for (const [member] of members) {
-      const cell = node('td', member, money(totals[member]));
-      if (denominators[member]) {
-        const ratio = percentageFormat.format(totals[member] / denominators[member]);
-        cell.append(node('small', 'category-share', ratio));
-      }
-      row.append(cell);
+  const max = amounts[0][1].all;
+  const total = amounts.reduce((sum, [, totals]) => sum + totals.all, 0);
+  const chart = node('div', 'category-chart');
+  chart.append(chartLegend());
+  for (const [id, totals] of amounts) {
+    const name = ledger.categories[id] ?? id;
+    const group = node('div', 'category-group');
+    const label = node('div', 'category-label');
+    label.append(node('span', '', name), node('span', '', percentageFormat.format(totals.all / total)));
+    group.append(label);
+    for (const [member, displayName] of members) {
+      const bar = node('meter', member);
+      bar.min = 0;
+      bar.max = max;
+      bar.value = totals[member];
+      bar.title = `${name} · ${displayName} · ${money(totals[member], true)}`;
+      bar.setAttribute('aria-label', bar.title);
+      group.append(bar);
     }
-    body.append(row);
+    chart.append(group);
   }
-  table.append(head, body);
-  target.replaceChildren(table);
-}
-
-function detailRows() {
-  const rows = state.detailPeriod === 'yearly' ? ledger.filtered.yearly : ledger.filtered.monthly;
-  return forMember(rows, state.detailMember);
-}
-
-function renderTransactions() {
-  if (!ledger) return;
-  const rows = detailRows();
-  const target = byId('transactions');
-  const grouped = ledger.granularity === 'monthly';
-  byId('transactions-title').textContent = grouped ? '汇总明细' : '交易明细';
-  byId('transaction-count').textContent = `共 ${recordCount(rows)} 笔记录`;
-  byId('more').hidden = rows.length <= state.limit;
-  if (!rows.length) return placeholder(target, '这一范围内暂无交易记录');
-  target.replaceChildren(...rows.slice(0, state.limit).map((row) => {
-    const item = node('div', 'transaction');
-    const first = node('div');
-    first.append(node('span', '', grouped ? row.date.slice(0, 7) : row.date), node('span', 'context', memberNames[row.member]));
-    const second = node('div');
-    const category = ledger.categories[row.category] ?? row.category;
-    const facts = grouped ? `${typeNames[row.type]} · ${row.count} 笔` : `${category} · ${typeNames[row.type]}`;
-    second.append(node('span', '', row.description || category), node('span', 'context', facts));
-    const credit = row.type !== 'expense';
-    item.append(first, second, node('span', credit ? 'value credit' : 'value', `${credit ? '+' : '−'}${money(row.amount_units)}`));
-    return item;
-  }));
+  target.replaceChildren(chart);
 }
 
 function render() {
   if (!ledger) return;
-  state.limit = 12;
   const yearly = ledger.transactions.filter((row) =>
     row.currency === state.currency && (state.category === 'all' || row.category === state.category));
-  const monthly = yearly.filter((row) => row.date.slice(5, 7) === state.month);
-  ledger.filtered = { monthly, yearly };
+  const monthly = yearly.filter((row) => monthOf(row).slice(5, 7) === state.month);
   byId('monthly-dates').textContent = `${state.year} 年 ${Number(state.month)} 月`;
   byId('yearly-dates').textContent = `${state.year} 年`;
   byId('monthly-trend-title').textContent = ledger.granularity === 'monthly' ? '全月净支出对比' : '月度净支出走势';
-  for (const [period, rows] of Object.entries(ledger.filtered)) {
+  for (const [period, rows] of Object.entries({ monthly, yearly })) {
     renderSummary(period, rows);
     renderTrend(period, rows);
     renderCategories(period, rows);
   }
-  renderTransactions();
 }
 
 async function loadPayload(year, signal) {
@@ -290,7 +255,7 @@ async function load(year = '', resetMonth = false) {
     memberNames = Object.fromEntries(members);
     byId('household-label').textContent = `${memberNames.self} 和 ${memberNames.partner} 的收支`;
     state.year = ledger.year;
-    if (resetMonth || !year) state.month = ledger.transactions[0]?.date.slice(5, 7) ?? thisMonth;
+    if (resetMonth || !year) state.month = ledger.transactions.length ? monthOf(ledger.transactions[0]).slice(5, 7) : thisMonth;
     const currencies = [...new Set(ledger.transactions.map((row) => row.currency))].sort();
     if (!currencies.includes(state.currency)) state.currency = currencies[0] ?? '';
     const years = [...new Set([state.year, thisYear, ...ledger.years])].sort().reverse();
@@ -298,7 +263,6 @@ async function load(year = '', resetMonth = false) {
     options('month', months.map((value) => [value, `${Number(value)} 月`]), state.month);
     options('currency', currencies.length ? currencies.map((currency) => [currency, currency]) : [['', '暂无币种']], state.currency);
     options('category', [['all', '全部分类'], ...Object.entries(ledger.categories)], state.category);
-    options('detail-member', [['all', '全部成员'], ...members.slice(1)], state.detailMember);
     byId('content').hidden = false;
     status.hidden = ledger.transactions.length > 0;
     status.textContent = '这一年还没有账目。记入第一笔后，刷新即可查看图表。';
@@ -320,19 +284,8 @@ for (const key of ['month', 'currency', 'category']) {
     render();
   });
 }
-for (const [id, key] of [['detail-period', 'detailPeriod'], ['detail-member', 'detailMember']]) {
-  byId(id).addEventListener('change', (event) => {
-    state[key] = event.target.value;
-    state.limit = 12;
-    renderTransactions();
-  });
-}
 byId('year').addEventListener('change', (event) => load(event.target.value, true));
 byId('refresh').addEventListener('click', () => load(state.year));
-byId('more').addEventListener('click', () => {
-  state.limit += 12;
-  renderTransactions();
-});
 if (pagesLoader) {
   window.addEventListener('ourtab:unlocked', () => load('', true), { once: true });
 } else {
