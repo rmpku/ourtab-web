@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>OurTab · 家庭账本</title>
+  <meta name="description" content="家庭账本月报、年报和收支明细">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <script defer src="unlock.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="dashboard.js"></script>
+</head>
+<body class="pages-locked">
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./" aria-label="OurTab 首页"><span class="brand-icon" aria-hidden="true"><i></i></span>OurTab</a>
+      <button id="refresh" type="button" class="quiet">刷新账目</button>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <!-- family-hero -->
+      <div class="intro-copy"><h1>家庭账本</h1><p id="household-label">家庭收支总览</p></div>
+      <div class="home-decor" aria-hidden="true"><i></i><i></i></div>
+    </div>
+    <section class="panel unlock-panel" id="unlock-panel" aria-labelledby="unlock-title">
+  <h2 id="unlock-title">打开家庭账本</h2>
+  <p>输入家庭解锁密钥查看账目。</p>
+  <form id="unlock-form">
+    <label for="unlock-key">解锁密钥</label>
+    <input id="unlock-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required disabled>
+    <button class="quiet unlock-submit" type="submit" disabled>解锁</button>
+    <p id="unlock-status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+<button id="lock-ledger" class="quiet lock-ledger" type="button" hidden>锁定账本</button>
+
+    <section class="filters" aria-label="报表筛选">
+      <label>年份<select id="year"></select></label>
+      <label>月份<select id="month"></select></label>
+      <label>币种<select id="currency"></select></label>
+      <label>分类<select id="category"></select></label>
+    </section>
+    <p id="status" class="status" role="status">正在读取账本…</p>
+    <div id="content" hidden>
+      <section class="period" aria-labelledby="monthly-title">
+        <div class="period-heading"><h2 id="monthly-title">月度统计</h2><p id="monthly-dates"></p></div>
+        <div id="monthly-summary" class="summary" aria-label="月度收支总览"></div>
+        <div class="charts">
+          <section class="panel" aria-labelledby="monthly-trend-title"><div class="panel-heading"><h3 id="monthly-trend-title">月度净支出走势</h3></div><div id="monthly-trend" class="trend"></div></section>
+          <section class="panel" aria-labelledby="monthly-categories-title"><div class="panel-heading"><h3 id="monthly-categories-title">月度分类支出</h3></div><div id="monthly-categories"></div></section>
+        </div>
+      </section>
+      <section class="period" aria-labelledby="yearly-title">
+        <div class="period-heading"><h2 id="yearly-title">年度统计</h2><p id="yearly-dates"></p></div>
+        <div id="yearly-summary" class="summary" aria-label="年度收支总览"></div>
+        <div class="charts">
+          <section class="panel" aria-labelledby="yearly-trend-title"><div class="panel-heading"><h3 id="yearly-trend-title">年度净支出走势</h3></div><div id="yearly-trend" class="trend"></div></section>
+          <section class="panel" aria-labelledby="yearly-categories-title"><div class="panel-heading"><h3 id="yearly-categories-title">年度分类支出</h3></div><div id="yearly-categories"></div></section>
+        </div>
+      </section>
+      <section class="panel transactions" aria-labelledby="transactions-title">
+        <div class="panel-heading">
+          <div><h2 id="transactions-title">交易明细</h2><p id="transaction-count"></p></div>
+          <div class="detail-filters">
+            <label>期间<select id="detail-period"><option value="monthly">所选月份</option><option value="yearly">全年</option></select></label>
+            <label>成员<select id="detail-member"></select></label>
+          </div>
+        </div>
+        <div id="transactions"></div>
+        <button id="more" class="quiet" type="button" hidden>显示更多</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
