@@ -243,7 +243,7 @@ async function load(year = '', resetMonth = false) {
   activeRequest = controller;
   const status = byId('status');
   const button = byId('refresh');
-  button.disabled = true;
+  if (button) button.disabled = true;
   status.hidden = false;
   status.classList.remove('error');
   status.textContent = '正在读取账本…';
@@ -265,7 +265,9 @@ async function load(year = '', resetMonth = false) {
     options('category', [['all', '全部分类'], ...Object.entries(ledger.categories)], state.category);
     byId('content').hidden = false;
     status.hidden = ledger.transactions.length > 0;
-    status.textContent = '这一年还没有账目。记入第一笔后，刷新即可查看图表。';
+    status.textContent = pagesLoader
+      ? '这一年还没有账目。更新汇总文件后，可重新选择文件查看图表。'
+      : '这一年还没有账目。记入第一笔后，刷新即可查看图表。';
     render();
   } catch (error) {
     if (error.name === 'AbortError' || activeRequest !== controller) return;
@@ -274,7 +276,7 @@ async function load(year = '', resetMonth = false) {
     status.classList.add('error');
     status.textContent = error.message || '暂时无法读取账本，请刷新重试。';
   } finally {
-    if (activeRequest === controller) button.disabled = false;
+    if (button && activeRequest === controller) button.disabled = false;
   }
 }
 
@@ -285,9 +287,12 @@ for (const key of ['month', 'currency', 'category']) {
   });
 }
 byId('year').addEventListener('change', (event) => load(event.target.value, true));
-byId('refresh').addEventListener('click', () => load(state.year));
+byId('refresh')?.addEventListener('click', () => load(state.year));
 if (pagesLoader) {
-  window.addEventListener('ourtab:unlocked', () => load('', true), { once: true });
+  window.addEventListener('ourtab:report-loaded', () => {
+    state.category = 'all';
+    load('', true);
+  });
 } else {
   load();
 }

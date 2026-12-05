@@ -6,16 +6,15 @@
   <meta name="color-scheme" content="light">
   <title>OurTab · 家庭账本</title>
   <meta name="description" content="家庭收支月度及年度图表">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; form-action 'none'; base-uri 'none'">
-  <script defer src="unlock.js"></script>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="dashboard.js"></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <script defer src="local-report.js"></script>
+  <link rel="stylesheet" href="style.css?v=2">
+  <script defer src="dashboard.js?v=2"></script>
 </head>
-<body class="pages-locked">
+<body class="awaiting-report">
   <header class="top">
     <div class="top-inner">
       <a class="brand" href="./" aria-label="OurTab 首页"><span class="brand-icon" aria-hidden="true"><i></i></span>OurTab</a>
-      <button id="refresh" type="button" class="quiet">刷新账目</button>
     </div>
   </header>
   <main>
@@ -24,17 +23,13 @@
       <div class="intro-copy"><h1>家庭账本</h1><p id="household-label">家庭收支总览</p></div>
       <div class="home-decor" aria-hidden="true"><i></i><i></i></div>
     </div>
-    <section class="panel unlock-panel" id="unlock-panel" aria-labelledby="unlock-title">
-  <h2 id="unlock-title">打开家庭账本</h2>
-  <p>输入家庭解锁密钥查看账目。</p>
-  <form id="unlock-form">
-    <label for="unlock-key">解锁密钥</label>
-    <input id="unlock-key" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" required disabled>
-    <button class="quiet unlock-submit" type="submit" disabled>解锁</button>
-    <p id="unlock-status" role="status" aria-live="polite"></p>
-  </form>
+    <section class="panel report-panel" aria-labelledby="report-title">
+  <h2 id="report-title">读取家庭报表</h2>
+  <p id="report-hint">选择本机的 OurTab-report.json 查看月度和年度统计。文件只在当前浏览器标签页内读取。</p>
+  <label for="report-file">选择汇总文件</label>
+  <input id="report-file" type="file" accept=".json,application/json" aria-describedby="report-hint">
+  <p id="report-feedback" role="status"></p>
 </section>
-<button id="lock-ledger" class="quiet lock-ledger" type="button" hidden>锁定账本</button>
 
     <section class="filters" aria-label="报表筛选">
       <label>年份<select id="year"></select></label>
